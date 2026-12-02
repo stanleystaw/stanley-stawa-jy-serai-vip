@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>J'y serai ! — Stanley Stawa | Rentrée Solennelle ENSPD 2026</title>
-  <meta name="description" content="Badge officiel VIP de Stanley Stawa pour la Rentrée Solennelle ENSPD 2026 — Jeudi 03 décembre 2026, Amphi B, 09h00." />
+  <title>J'y serai ! — Rentrée Solennelle ENSPD 2026 (VIP)</title>
+  <meta name="description" content="Créez votre visuel officiel VIP pour la Rentrée Solennelle ENSPD 2026 — Jeudi 03 décembre 2026, Amphi B, 09h00." />
   <style>
     :root {
       --bg: #070709;
@@ -33,7 +33,7 @@
     .container {
       max-width: 680px;
       width: 100%;
-      background: rgba(17, 17, 22, 0.85);
+      background: rgba(17, 17, 22, 0.88);
       border: 1px solid rgba(212, 175, 55, 0.3);
       border-radius: 20px;
       padding: 2rem;
@@ -66,27 +66,64 @@
       font-size: 0.95rem;
       margin-bottom: 1.5rem;
     }
-    .poster-wrap {
+    .canvas-wrap {
       position: relative;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid rgba(212, 175, 55, 0.35);
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
+      background: #0b0b0e;
+      touch-action: none;
     }
-    .poster-wrap img {
+    canvas {
       display: block;
       width: 100%;
       height: auto;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+    }
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .control-row label {
+      font-size: 0.85rem;
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+    input[type="range"] {
+      flex: 1;
+      min-width: 150px;
+      accent-color: var(--gold);
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
     }
     .details {
       display: flex;
       justify-content: center;
-      gap: 1.25rem;
+      gap: 1rem;
       flex-wrap: wrap;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--gold-light);
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.5rem;
     }
     .details span {
       background: rgba(212, 175, 55, 0.08);
@@ -103,24 +140,36 @@
     .btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.5rem;
-      padding: 0.85rem 1.6rem;
+      padding: 0.85rem 1.5rem;
       border-radius: 10px;
       font-weight: 600;
       font-size: 0.95rem;
       text-decoration: none;
       cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
+      border: none;
     }
     .btn-primary {
       background: linear-gradient(135deg, var(--gold-light), var(--gold));
       color: #09090b;
-      border: none;
       box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
     }
     .btn-primary:hover {
       transform: translateY(-2px);
       box-shadow: 0 10px 28px rgba(212, 175, 55, 0.45);
+    }
+    .btn-secondary {
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+    }
+    .btn-secondary:hover {
+      background: rgba(212, 175, 55, 0.2);
+    }
+    #fileInput {
+      display: none;
     }
     footer {
       margin-top: 2rem;
@@ -132,11 +181,20 @@
 <body>
   <main class="container">
     <div class="badge-tag">Pass Officiel VIP</div>
-    <h1>Stanley Stawa — J'y serai !</h1>
-    <p class="subtitle">Rentrée Solennelle ENSPD 2026</p>
+    <h1>J'y serai ! — Rentrée Solennelle</h1>
+    <p class="subtitle">Ajoutez votre photo dans le cercle VIP, ajustez le cadrage et téléchargez votre visuel.</p>
 
-    <div class="poster-wrap">
-      <img src="./stanley_stawa_vip_jy_serai.png" alt="Visuel VIP Stanley Stawa — Rentrée Solennelle ENSPD 2026" />
+    <div class="canvas-wrap">
+      <canvas id="vipCanvas"></canvas>
+    </div>
+
+    <div class="controls">
+      <div class="control-row">
+        <label for="zoomRange">Zoom</label>
+        <input type="range" id="zoomRange" min="0.5" max="2.5" step="0.01" value="1" />
+        <button class="btn btn-secondary" id="resetBtn" type="button" style="padding: 0.45rem 0.9rem; font-size: 0.82rem;">Réinitialiser</button>
+      </div>
+      <p class="hint">Glissez sur la photo pour la déplacer dans le cercle.</p>
     </div>
 
     <div class="details">
@@ -146,13 +204,179 @@
     </div>
 
     <div class="actions">
-      <a class="btn btn-primary" href="./stanley_stawa_vip_jy_serai.png" download="Stanley_Stawa_VIP_ENSPD_2026.png">
+      <label class="btn btn-secondary" for="fileInput">
+        📷 Choisir ma photo
+      </label>
+      <input type="file" id="fileInput" accept="image/*" />
+      <button class="btn btn-primary" id="downloadBtn" type="button">
         ⬇ Télécharger le visuel VIP
-      </a>
+      </button>
     </div>
   </main>
   <footer>
-    Rentrée Solennelle ENSPD 2026 • Stanley Stawa
+    Rentrée Solennelle ENSPD 2026 • Édition VIP
   </footer>
+
+  <script>
+    const canvas = document.getElementById('vipCanvas');
+    const ctx = canvas.getContext('2d');
+    const fileInput = document.getElementById('fileInput');
+    const zoomRange = document.getElementById('zoomRange');
+    const resetBtn = document.getElementById('resetBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    const templateImg = new Image();
+    templateImg.crossOrigin = 'anonymous';
+    templateImg.src = './stanley_stawa_vip_jy_serai.png';
+
+    let userImg = null;
+    let offsetX = 0;
+    let offsetY = 0;
+    let zoom = 1;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    // Circle position relative to template image
+    const CIRCLE_CX_RATIO = 0.5;
+    const CIRCLE_CY_RATIO = 0.445;
+    const CIRCLE_R_RATIO = 0.195;
+
+    function draw() {
+      if (!templateImg.complete || !templateImg.naturalWidth) return;
+      const w = templateImg.naturalWidth;
+      const h = templateImg.naturalHeight;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(templateImg, 0, 0, w, h);
+
+      if (userImg) {
+        const cx = w * CIRCLE_CX_RATIO;
+        const cy = h * CIRCLE_CY_RATIO;
+        const r = Math.min(w, h) * CIRCLE_R_RATIO;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+
+        const baseScale = Math.max((r * 2) / userImg.naturalWidth, (r * 2) / userImg.naturalHeight);
+        const scale = baseScale * zoom;
+        const drawW = userImg.naturalWidth * scale;
+        const drawH = userImg.naturalHeight * scale;
+
+        ctx.drawImage(userImg, cx - drawW / 2 + offsetX, cy - drawH / 2 + offsetY, drawW, drawH);
+        ctx.restore();
+
+        // Subtle gold ring border
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.lineWidth = Math.max(4, w * 0.005);
+        ctx.strokeStyle = '#d4af37';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    templateImg.onload = draw;
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          userImg = img;
+          offsetX = 0;
+          offsetY = 0;
+          zoom = 1;
+          zoomRange.value = 1;
+          draw();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    zoomRange.addEventListener('input', (e) => {
+      zoom = parseFloat(e.target.value);
+      draw();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      offsetX = 0;
+      offsetY = 0;
+      zoom = 1;
+      zoomRange.value = 1;
+      draw();
+    });
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (!userImg) return;
+      isDragging = true;
+      const pos = getPointerPos(e);
+      startX = pos.x - offsetX;
+      startY = pos.y - offsetY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const pos = getPointerPos(e);
+      offsetX = pos.x - startX;
+      offsetY = pos.y - startY;
+      draw();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (!userImg) return;
+      isDragging = true;
+      const pos = getPointerPos(e);
+      startX = pos.x - offsetX;
+      startY = pos.y - offsetY;
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const pos = getPointerPos(e);
+      offsetX = pos.x - startX;
+      offsetY = pos.y - startY;
+      draw();
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      isDragging = false;
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'VIP_ENSPD_2026.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  </script>
 </body>
 </html>
