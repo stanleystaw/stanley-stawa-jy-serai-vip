@@ -254,11 +254,11 @@
       ctx.clearRect(0, 0, w, h);
       ctx.drawImage(templateImg, 0, 0, w, h);
 
-      if (userImg) {
-        const cx = w * CIRCLE_CX_RATIO;
-        const cy = h * CIRCLE_CY_RATIO;
-        const r = Math.min(w, h) * CIRCLE_R_RATIO;
+      const cx = w * CIRCLE_CX_RATIO;
+      const cy = h * CIRCLE_CY_RATIO;
+      const r = Math.min(w, h) * CIRCLE_R_RATIO;
 
+      if (userImg) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -272,16 +272,41 @@
 
         ctx.drawImage(userImg, cx - drawW / 2 + offsetX, cy - drawH / 2 + offsetY, drawW, drawH);
         ctx.restore();
-
-        // Subtle gold ring border
+      } else {
+        // Empty placeholder circle instead of the original portrait
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.lineWidth = Math.max(4, w * 0.005);
-        ctx.strokeStyle = '#d4af37';
+        ctx.fillStyle = '#0e0e12';
+        ctx.fill();
+
+        ctx.setLineDash([Math.max(8, w * 0.01), Math.max(6, w * 0.008)]);
+        ctx.lineWidth = Math.max(3, w * 0.004);
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.7)';
         ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#d4af37';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `bold ${Math.round(w * 0.06)}px sans-serif`;
+        ctx.fillText('+', cx, cy - w * 0.035);
+
+        ctx.fillStyle = '#f3e5ab';
+        ctx.font = `600 ${Math.round(w * 0.026)}px sans-serif`;
+        ctx.fillText('Appuyez ici pour', cx, cy + w * 0.02);
+        ctx.fillText('ajouter votre photo', cx, cy + w * 0.055);
         ctx.restore();
       }
+
+      // Subtle gold ring border
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.lineWidth = Math.max(4, w * 0.005);
+      ctx.strokeStyle = '#d4af37';
+      ctx.stroke();
+      ctx.restore();
     }
 
     templateImg.onload = draw;
@@ -329,6 +354,18 @@
         y: (clientY - rect.top) * scaleY
       };
     }
+
+    canvas.addEventListener('click', (e) => {
+      if (userImg) return;
+      const pos = getPointerPos(e);
+      const cx = canvas.width * CIRCLE_CX_RATIO;
+      const cy = canvas.height * CIRCLE_CY_RATIO;
+      const r = Math.min(canvas.width, canvas.height) * CIRCLE_R_RATIO;
+      const dist = Math.hypot(pos.x - cx, pos.y - cy);
+      if (dist <= r) {
+        fileInput.click();
+      }
+    });
 
     canvas.addEventListener('mousedown', (e) => {
       if (!userImg) return;
